@@ -68,7 +68,10 @@ fi
 # itu lambat) + 2x percobaan. Satu gagal saja TIDAK cukup untuk restart —
 # restart yang terlalu cepat justru membunuh tunnel yang sehat dan domainnya
 # ikut ganti (diduga penyebab 2x rotasi 14:05 & 14:15 WIB).
-check_url() { curl -s -m 30 "$1/r/umum" >/dev/null 2>&1; }
+# PENTING (15:55 WIB): curl exit code saja TIDAK cukup — localhost.run bisa
+# merotasi domain di tengah sesi (SSH tetap hidup) dan domain lama balas HTTP
+# 502 "no tunnel", tapi curl tetap exit 0. Jadi cek kode HTTP-nya: harus 200.
+check_url() { [ "$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$1/r/umum")" = "200" ]; }
 if [ "$NEED_RESTART" = 0 ] && [ -n "$CURRENT_URL" ]; then
   if ! check_url "$CURRENT_URL"; then
     sleep 5
