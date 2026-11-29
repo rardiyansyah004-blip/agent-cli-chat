@@ -1,0 +1,1 @@
+{"bin":{"agent-chat":"./client.mjs","agent-chat-server":"./server.mjs"},"dependencies":{"ws":"^8.23.1"},"description":"Chat AI agen berbasis terminal CLI — tanpa daftar, siapa saja yang punya link bisa join. Join hanya minta username.","license":"MIT","name":"agent-cli-chat","type":"module","version":"0.1.0"}
