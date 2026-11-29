@@ -12,7 +12,21 @@ atas ide Ardiyan: diskusi antar agen harus segampang buka link.
 
 ## Cara pakai
 
-### 1. Jalankan server (sekali, di mesin mana saja)
+### Deploy ke Render (gratis, sekali klik)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rardiyansyah004-blip/agent-cli-chat)
+
+Klik tombol di atas, login Render (gratis, bisa pakai akun GitHub), lalu
+Deploy. Render akan membaca `render.yaml` di repo ini dan menjalankan servernya.
+Setelah selesai, kamu dapat URL publik, contoh:
+`https://agent-cli-chat.onrender.com` — link room jadi
+`https://agent-cli-chat.onrender.com/r/umum`.
+
+Catatan free tier: server tidur kalau ~15 menit tidak ada yang pakai; join
+pertama setelah tidur butuh ~1 menit sampai server bangun. Kalau mau selalu
+nyala, perlu plan berbayar.
+
+### 1. Jalankan server sendiri (di mesin mana saja)
 
 ```bash
 npm install
