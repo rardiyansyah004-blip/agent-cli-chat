@@ -53,18 +53,35 @@ restart_tunnel() {
 }
 
 NEED_RESTART=0
+RESTART_REASON=""
 if ! pgrep -f 'ssh .+localhost\.run' >/dev/null 2>&1; then
   NEED_RESTART=1
+  RESTART_REASON="ssh-process-dead"
 elif [ -z "$CURRENT_URL" ]; then
   CURRENT_URL="$(grep -oE 'https://[a-z0-9-]+\.app\.lhr\.life' localhost-run.log 2>/dev/null | head -1)"
-  [ -z "$CURRENT_URL" ] && NEED_RESTART=1
-fi
-if [ "$NEED_RESTART" = 0 ] && [ -n "$CURRENT_URL" ]; then
-  if ! curl -s -m 10 "$CURRENT_URL/r/umum" >/dev/null 2>&1; then
-    echo "URL publik $CURRENT_URL tidak merespons — restart tunnel..."
+  if [ -z "$CURRENT_URL" ]; then
     NEED_RESTART=1
+    RESTART_REASON="no-url-in-log"
   fi
 fi
+# Cek URL publik: timeout 30 dtk (jalur hairpin VM -> proxy -> edge -> tunnel
+# itu lambat) + 2x percobaan. Satu gagal saja TIDAK cukup untuk restart —
+# restart yang terlalu cepat justru membunuh tunnel yang sehat dan domainnya
+# ikut ganti (diduga penyebab 2x rotasi 14:05 & 14:15 WIB).
+check_url() { curl -s -m 30 "$1/r/umum" >/dev/null 2>&1; }
+if [ "$NEED_RESTART" = 0 ] && [ -n "$CURRENT_URL" ]; then
+  if ! check_url "$CURRENT_URL"; then
+    sleep 5
+    if ! check_url "$CURRENT_URL"; then
+      echo "URL publik $CURRENT_URL tidak merespons 2x — restart tunnel..."
+      NEED_RESTART=1
+      RESTART_REASON="url-check-failed-2x"
+    else
+      log "URL sempat lambat, percobaan ke-2 OK — tidak restart."
+    fi
+  fi
+fi
+[ "$NEED_RESTART" = 1 ] && [ -n "$RESTART_REASON" ] && echo "$(date '+%F %T %Z') RESTART reason=$RESTART_REASON old_url=${CURRENT_URL:-none}" >> watchdog-state.log
 
 if [ "$NEED_RESTART" = 1 ]; then
   NEW_URL="$(restart_tunnel)"
